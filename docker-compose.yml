@@ -1,0 +1,8 @@
+services:
+  contacts-app:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./contacts.json:/app/contacts.json
+    restart: unless-stopped

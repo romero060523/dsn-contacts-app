@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacts App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    nav {
+      background: #1a56db;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    nav h1 {
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 36px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d3748;
+    }
+    .badge {
+      background: #1a56db;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* Contacts list */
+    #contacts-list {
+      padding: 0;
+      list-style: none;
+    }
+    .empty-msg {
+      padding: 32px 24px;
+      text-align: center;
+      color: #a0aec0;
+      font-size: 0.9rem;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid #f0f4f8;
+      transition: background 0.15s;
+    }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-item:hover { background: #f7fafc; }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ebf4ff;
+      color: #1a56db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-info { flex: 1; min-width: 0; }
+    .contact-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #2d3748;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .contact-details {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-delete {
+      background: none;
+      border: 1px solid #feb2b2;
+      color: #e53e3e;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-delete:hover { background: #fff5f5; border-color: #e53e3e; }
+
+    /* Add Contact form */
+    .form-body { padding: 20px 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 6px;
+    }
+    .form-group label span { color: #e53e3e; margin-left: 2px; }
+    .form-group input {
+      width: 100%;
+      padding: 9px 13px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #2d3748;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #f7fafc;
+    }
+    .form-group input:focus {
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+      background: #fff;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 4px;
+    }
+    .btn-add:hover { background: #1648c0; }
+    .btn-add:active { transform: scale(0.98); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: #38a169; }
+    #toast.error   { background: #e53e3e; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <h1>Contacts App</h1>
+</nav>
+
+<main>
+  <!-- Contacts list -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Contacts</h2>
+      <span class="badge" id="count">0</span>
+    </div>
+    <ul id="contacts-list">
+      <li class="empty-msg">No contacts yet. Add one below.</li>
+    </ul>
+  </div>
+
+  <!-- Add Contact form -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Add Contact</h2>
+    </div>
+    <div class="form-body">
+      <form id="contact-form" novalidate>
+        <div class="form-group">
+          <label for="name">Name<span>*</span></label>
+          <input type="text" id="name" placeholder="Full name" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="email@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" placeholder="+1 (555) 000-0000" />
+        </div>
+        <button type="submit" class="btn-add">Add Contact</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const list    = document.getElementById('contacts-list');
+  const form    = document.getElementById('contact-form');
+  const countEl = document.getElementById('count');
+  const toast   = document.getElementById('toast');
+
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.className = `show ${type}`;
+    toastTimer = setTimeout(() => { toast.className = ''; }, 3000);
+  }
+
+  function getInitial(name) {
+    return name.trim().charAt(0).toUpperCase();
+  }
+
+  function buildContactItem(contact) {
+    const li = document.createElement('li');
+    li.className = 'contact-item';
+    li.dataset.id = contact.id;
+
+    const details = [contact.email, contact.phone].filter(Boolean).join(' · ');
+
+    li.innerHTML = `
+      <div class="avatar">${getInitial(contact.name)}</div>
+      <div class="contact-info">
+        <div class="contact-name">${escHtml(contact.name)}</div>
+        ${details ? `<div class="contact-details">${escHtml(details)}</div>` : ''}
+      </div>
+      <button class="btn-delete" data-id="${contact.id}">Delete</button>
+    `;
+    return li;
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderContacts(contacts) {
+    list.innerHTML = '';
+    countEl.textContent = contacts.length;
+    if (contacts.length === 0) {
+      list.innerHTML = '<li class="empty-msg">No contacts yet. Add one below.</li>';
+      return;
+    }
+    contacts.forEach(c => list.appendChild(buildContactItem(c)));
+  }
+
+  async function fetchContacts() {
+    const res = await fetch('/api/contacts');
+    const data = await res.json();
+    renderContacts(data);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!name) {
+      showToast('Name is required.', 'error');
+      document.getElementById('name').focus();
+      return;
+    }
+
+    const res = await fetch('/api/contacts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, phone }),
+    });
+
+    if (res.ok) {
+      form.reset();
+      await fetchContacts();
+      showToast('Contact added!');
+    } else {
+      const err = await res.json();
+      showToast(err.error || 'Failed to add contact.', 'error');
+    }
+  });
+
+  list.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.btn-delete');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const res = await fetch(`/api/contacts/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      await fetchContacts();
+      showToast('Contact deleted.');
+    } else {
+      showToast('Failed to delete contact.', 'error');
+    }
+  });
+
+  fetchContacts();
+</script>
+</body>
+</html>
